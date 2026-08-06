@@ -1,11 +1,23 @@
 import time
 from datetime import datetime, timedelta
 from typing import Optional
+import logging
 
 from ..models.paper import PaperResponse
 from ..models.search import SearchQuery, SearchResponse, SearchResult
-from ..db.vector_store import vector_store
 from .arxiv_client import arxiv_client
+
+logger = logging.getLogger(__name__)
+
+
+def _get_vector_store():
+    """Lazy import vector store to avoid import errors."""
+    try:
+        from ..db.vector_store import vector_store
+        return vector_store
+    except Exception as e:
+        logger.warning(f"Vector store unavailable: {e}")
+        return None
 
 
 class SearchService:
@@ -39,25 +51,30 @@ class SearchService:
         results: list[SearchResult] = []
         seen_ids: set[str] = set()
         
-        local_results = vector_store.search(
-            query=query.query,
-            limit=query.limit,
-            category=query.category,
-        )
-        
-        for paper, similarity in local_results:
-            if paper.arxiv_id in seen_ids:
-                continue
-            seen_ids.add(paper.arxiv_id)
-            
-            rank_score = self._compute_rank_score(similarity, paper.published)
-            paper.rank_score = rank_score
-            
-            results.append(SearchResult(
-                paper=paper,
-                score=rank_score,
-                source="local",
-            ))
+        vs = _get_vector_store()
+        if vs is not None:
+            try:
+                local_results = vs.search(
+                    query=query.query,
+                    limit=query.limit,
+                    category=query.category,
+                )
+                
+                for paper, similarity in local_results:
+                    if paper.arxiv_id in seen_ids:
+                        continue
+                    seen_ids.add(paper.arxiv_id)
+                    
+                    rank_score = self._compute_rank_score(similarity, paper.published)
+                    paper.rank_score = rank_score
+                    
+                    results.append(SearchResult(
+                        paper=paper,
+                        score=rank_score,
+                        source="local",
+                    ))
+            except Exception as e:
+                logger.warning(f"Local search failed: {e}")
         
         if query.include_arxiv and len(results) < query.limit:
             try:
@@ -106,7 +123,15 @@ class SearchService:
         limit: int = 10,
     ) -> list[SearchResult]:
         """Find papers similar to a given paper."""
-        similar = vector_store.get_similar(arxiv_id, limit=limit)
+        vs = _get_vector_store()
+        if vs is None:
+            return []
+        
+        try:
+            similar = vs.get_similar(arxiv_id, limit=limit)
+        except Exception as e:
+            logger.warning(f"Find similar failed: {e}")
+            return []
         
         results = []
         for paper, similarity in similar:
@@ -142,8 +167,12 @@ class SearchService:
         else:
             raise ValueError("Either query or category must be provided")
         
-        if papers:
-            vector_store.add_papers(papers)
+        vs = _get_vector_store()
+        if papers and vs is not None:
+            try:
+                vs.add_papers(papers)
+            except Exception as e:
+                logger.warning(f"Failed to index papers: {e}")
         
         return len(papers)
 

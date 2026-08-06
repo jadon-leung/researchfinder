@@ -2,13 +2,15 @@
 
 import { useEffect } from "react";
 import type { Paper } from "@/types";
+import { SummaryPanel } from "./SummaryPanel";
 
 interface PaperModalProps {
   paper: Paper;
   onClose: () => void;
+  onNeedApiKey?: () => void;
 }
 
-export function PaperModal({ paper, onClose }: PaperModalProps) {
+export function PaperModal({ paper, onClose, onNeedApiKey }: PaperModalProps) {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -33,30 +35,33 @@ export function PaperModal({ paper, onClose }: PaperModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col"
+        className="animate-rise flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden
+                   rounded-[4px] border-2 border-ink bg-paper-raised
+                   shadow-[8px_8px_0_0_rgb(32_26_16)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-6 border-b border-gray-100 flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">{paper.title}</h2>
-            <p className="mt-2 text-gray-600">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-ink bg-paper-card p-6">
+          <div className="min-w-0">
+            <span className="font-mono text-[0.65rem] uppercase tracking-widest text-ink-3">
+              arXiv:{paper.arxiv_id}
+            </span>
+            <h2 className="mt-1 font-display text-2xl font-semibold leading-tight text-ink">
+              {paper.title}
+            </h2>
+            <p className="mt-2 font-mono text-sm text-ink-2">
               {paper.authors.map((a) => a.name).join(", ")}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            aria-label="Close"
+            className="shrink-0 rounded-[3px] border-2 border-ink bg-paper-raised p-1.5 transition-colors hover:bg-accent hover:text-accent-ink"
           >
-            <svg
-              className="w-6 h-6 text-gray-500"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -67,33 +72,26 @@ export function PaperModal({ paper, onClose }: PaperModalProps) {
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto flex-1">
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <span className="text-sm font-medium text-gray-500">
-              Published: {formatDate(paper.published)}
-            </span>
+        <div className="flex-1 overflow-y-auto p-6">
+          <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-ink-2">
+            <span>Published {formatDate(paper.published)}</span>
             {paper.updated && (
               <>
-                <span className="text-gray-300">•</span>
-                <span className="text-sm font-medium text-gray-500">
-                  Updated: {formatDate(paper.updated)}
-                </span>
+                <span className="text-line-strong">·</span>
+                <span>Updated {formatDate(paper.updated)}</span>
               </>
             )}
-            <span className="text-gray-300">•</span>
-            <span className="text-sm font-mono text-gray-500">
-              arXiv:{paper.arxiv_id}
-            </span>
           </div>
 
-          <div className="flex flex-wrap gap-2 mb-6">
+          <div className="mb-6 flex flex-wrap gap-2">
             {paper.categories.map((cat) => (
               <span
                 key={cat}
-                className={`text-sm px-3 py-1 rounded-lg font-medium
-                  ${cat === paper.primary_category
-                    ? "bg-blue-100 text-blue-700"
-                    : "bg-gray-100 text-gray-600"
+                className={`rounded-[3px] px-2.5 py-1 font-mono text-xs font-medium uppercase tracking-wide
+                  ${
+                    cat === paper.primary_category
+                      ? "bg-ink text-paper"
+                      : "border border-line-strong text-ink-2"
                   }`}
               >
                 {cat}
@@ -101,28 +99,30 @@ export function PaperModal({ paper, onClose }: PaperModalProps) {
             ))}
           </div>
 
-          <div className="prose prose-gray max-w-none">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">
-              Abstract
-            </h3>
-            <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
-              {paper.abstract}
-            </p>
-          </div>
+          <h3 className="font-display text-lg font-semibold text-ink">Abstract</h3>
+          <p className="mt-2 whitespace-pre-wrap text-[0.95rem] leading-relaxed text-ink-2">
+            {paper.abstract}
+          </p>
+
+          <SummaryPanel
+            title={paper.title}
+            abstract={paper.abstract}
+            onNeedApiKey={onNeedApiKey}
+          />
 
           {paper.similarity_score !== undefined && (
-            <div className="mt-6 p-4 bg-blue-50 rounded-xl">
+            <div className="mt-6 rounded-[4px] border border-accent-2 bg-accent-2-soft p-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-blue-700">
+                <span className="font-mono text-xs font-medium uppercase tracking-wide text-accent-2">
                   Relevance Score
                 </span>
-                <span className="text-lg font-bold text-blue-700">
+                <span className="font-mono text-lg font-bold text-accent-2">
                   {Math.round(paper.similarity_score * 100)}%
                 </span>
               </div>
-              <div className="mt-2 h-2 bg-blue-200 rounded-full overflow-hidden">
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/60">
                 <div
-                  className="h-full bg-blue-600 rounded-full transition-all"
+                  className="h-full rounded-full bg-accent-2 transition-all"
                   style={{ width: `${paper.similarity_score * 100}%` }}
                 />
               </div>
@@ -130,49 +130,21 @@ export function PaperModal({ paper, onClose }: PaperModalProps) {
           )}
         </div>
 
-        <div className="p-6 border-t border-gray-100 flex items-center justify-end gap-3">
+        <div className="flex items-center justify-end gap-3 border-t-2 border-ink bg-paper-card p-5">
           <a
             href={paper.arxiv_url || `https://arxiv.org/abs/${paper.arxiv_id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg 
-                       transition-colors font-medium flex items-center gap-2"
+            className="flex items-center gap-2 rounded-[3px] border-2 border-ink px-4 py-2 font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
           >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-              />
-            </svg>
             View on arXiv
           </a>
           <a
             href={paper.pdf_url || `https://arxiv.org/pdf/${paper.arxiv_id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 
-                       rounded-lg transition-colors font-medium flex items-center gap-2"
+            className="flex items-center gap-2 rounded-[3px] border-2 border-ink bg-accent px-4 py-2 font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
           >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
             Download PDF
           </a>
         </div>

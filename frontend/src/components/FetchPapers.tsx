@@ -58,33 +58,25 @@ export function FetchPapers({ onFetched }: FetchPapersProps) {
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-4 py-2 text-sm font-medium 
-                   text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+        className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-wider text-ink-2 underline decoration-line-strong decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
       >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-          />
-        </svg>
-        Fetch Papers from arXiv
+        + Fetch papers from arXiv
       </button>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-900">
-          Fetch Papers from arXiv
+    <div className="w-full max-w-md rounded-[4px] border-2 border-ink bg-paper-raised p-6 shadow-[5px_5px_0_0_rgb(32_26_16)]">
+      <div className="mb-5 flex items-center justify-between">
+        <h3 className="font-display text-lg font-semibold text-ink">
+          Fetch from arXiv
         </h3>
         <button
           onClick={() => setIsOpen(false)}
-          className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+          aria-label="Close"
+          className="rounded-[3px] p-1 text-ink-2 transition-colors hover:bg-ink hover:text-paper"
         >
-          <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -92,41 +84,40 @@ export function FetchPapers({ onFetched }: FetchPapersProps) {
 
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Search Query (optional)
+          <label className="mb-1.5 block font-mono text-xs uppercase tracking-wide text-ink-2">
+            Query <span className="text-ink-3 normal-case">(optional)</span>
           </label>
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g., transformer, attention, neural network"
-            className="w-full px-4 py-2 rounded-lg border border-gray-200 
-                       focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+            placeholder="e.g., transformer, attention"
+            className="w-full rounded-[3px] border-2 border-line-strong bg-paper px-3.5 py-2 text-sm text-ink outline-none placeholder:text-ink-3 focus:border-accent"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Category (optional)
+          <label className="mb-1.5 block font-mono text-xs uppercase tracking-wide text-ink-2">
+            Category <span className="text-ink-3 normal-case">(optional)</span>
           </label>
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-4 py-2 rounded-lg border border-gray-200 
-                       focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+            className="w-full rounded-[3px] border-2 border-line-strong bg-paper px-3.5 py-2 text-sm text-ink outline-none focus:border-accent"
           >
-            <option value="">All Categories</option>
+            <option value="">All categories</option>
             {POPULAR_CATEGORIES.map((cat) => (
               <option key={cat.id} value={cat.id}>
-                {cat.id} - {cat.name}
+                {cat.id} — {cat.name}
               </option>
             ))}
           </select>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Max Results: {maxResults}
+          <label className="mb-1.5 flex justify-between font-mono text-xs uppercase tracking-wide text-ink-2">
+            <span>Max results</span>
+            <span className="text-accent">{maxResults}</span>
           </label>
           <input
             type="range"
@@ -135,16 +126,16 @@ export function FetchPapers({ onFetched }: FetchPapersProps) {
             step="10"
             value={maxResults}
             onChange={(e) => setMaxResults(Number(e.target.value))}
-            className="w-full"
+            className="w-full accent-accent"
           />
         </div>
 
         {message && (
           <div
-            className={`p-3 rounded-lg text-sm ${
+            className={`rounded-[3px] border p-3 font-mono text-xs ${
               message.type === "success"
-                ? "bg-green-50 text-green-700"
-                : "bg-red-50 text-red-700"
+                ? "border-accent-2 bg-accent-2-soft text-accent-2"
+                : "border-accent bg-accent-soft text-accent"
             }`}
           >
             {message.text}
@@ -154,13 +145,11 @@ export function FetchPapers({ onFetched }: FetchPapersProps) {
         <button
           onClick={handleFetch}
           disabled={isLoading || (!query && !category)}
-          className="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium
-                     hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed
-                     transition-colors flex items-center justify-center gap-2"
+          className="flex w-full items-center justify-center gap-2 rounded-[3px] border-2 border-ink bg-accent py-2.5 font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:border-line-strong disabled:bg-line disabled:text-ink-3"
         >
           {isLoading ? (
             <>
-              <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
+              <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
                 <circle
                   className="opacity-25"
                   cx="12"
@@ -175,20 +164,10 @@ export function FetchPapers({ onFetched }: FetchPapersProps) {
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                 />
               </svg>
-              Fetching...
+              Fetching…
             </>
           ) : (
-            <>
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                />
-              </svg>
-              Fetch & Index Papers
-            </>
+            "Fetch & index papers"
           )}
         </button>
       </div>

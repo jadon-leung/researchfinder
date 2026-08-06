@@ -1,13 +1,14 @@
-from sentence_transformers import SentenceTransformer
-from typing import Optional
-import numpy as np
+from typing import Optional, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
 
 from ..config import settings
 
 
 class EmbeddingService:
     _instance: Optional["EmbeddingService"] = None
-    _model: Optional[SentenceTransformer] = None
+    _model: Optional["SentenceTransformer"] = None
     
     def __new__(cls):
         if cls._instance is None:
@@ -15,12 +16,12 @@ class EmbeddingService:
         return cls._instance
     
     def __init__(self):
-        if self._model is None:
-            self._model = SentenceTransformer(settings.embedding_model)
+        pass
     
     @property
-    def model(self) -> SentenceTransformer:
+    def model(self) -> "SentenceTransformer":
         if self._model is None:
+            from sentence_transformers import SentenceTransformer
             self._model = SentenceTransformer(settings.embedding_model)
         return self._model
     
@@ -41,6 +42,7 @@ class EmbeddingService:
     
     def compute_similarity(self, embedding1: list[float], embedding2: list[float]) -> float:
         """Compute cosine similarity between two embeddings."""
+        import numpy as np
         vec1 = np.array(embedding1)
         vec2 = np.array(embedding2)
         

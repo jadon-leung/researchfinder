@@ -1,5 +1,8 @@
 from .arxiv_client import ArxivClient
-from .embedding import EmbeddingService
 from .search import SearchService
 
-__all__ = ["ArxivClient", "EmbeddingService", "SearchService"]
+def get_embedding_service():
+    from .embedding import EmbeddingService, embedding_service
+    return embedding_service
+
+__all__ = ["ArxivClient", "SearchService", "get_embedding_service"]

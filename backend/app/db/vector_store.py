@@ -7,7 +7,11 @@ from datetime import datetime
 
 from ..config import settings
 from ..models.paper import Paper, PaperResponse, Author
-from ..services.embedding import embedding_service
+
+
+def _get_embedding_service():
+    from ..services.embedding import embedding_service
+    return embedding_service
 
 
 class VectorStore:
@@ -90,7 +94,7 @@ class VectorStore:
         """Add a paper to the vector store."""
         doc_id = f"arxiv_{paper.arxiv_id}"
         
-        embedding = embedding_service.embed_paper(paper.title, paper.abstract)
+        embedding = _get_embedding_service().embed_paper(paper.title, paper.abstract)
         metadata = self._paper_to_metadata(paper)
         
         existing = self.collection.get(ids=[doc_id])
@@ -117,8 +121,9 @@ class VectorStore:
             return []
         
         doc_ids = [f"arxiv_{p.arxiv_id}" for p in papers]
+        embed_svc = _get_embedding_service()
         embeddings = [
-            embedding_service.embed_paper(p.title, p.abstract) 
+            embed_svc.embed_paper(p.title, p.abstract) 
             for p in papers
         ]
         metadatas = [self._paper_to_metadata(p) for p in papers]
@@ -155,7 +160,7 @@ class VectorStore:
         category: Optional[str] = None,
     ) -> list[tuple[PaperResponse, float]]:
         """Search for papers by semantic similarity."""
-        query_embedding = embedding_service.embed_text(query)
+        query_embedding = _get_embedding_service().embed_text(query)
         
         where_filter = None
         if category:

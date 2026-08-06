@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     app_name: str = "Research Finder"
     debug: bool = True
     
-    arxiv_base_url: str = "http://export.arxiv.org/api/query"
+    arxiv_base_url: str = "https://export.arxiv.org/api/query"
     arxiv_max_results: int = 50
     arxiv_rate_limit_seconds: float = 3.0
     

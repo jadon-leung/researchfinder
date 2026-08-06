@@ -140,7 +140,7 @@ class ArxivClient:
             max_results=max_results,
         )
         
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(follow_redirects=True) as client:
             response = await client.get(url, timeout=30.0)
             response.raise_for_status()
         
@@ -166,7 +166,7 @@ class ArxivClient:
         
         url = self._build_query(id_list=arxiv_ids)
         
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(follow_redirects=True) as client:
             response = await client.get(url, timeout=30.0)
             response.raise_for_status()
         
@@ -196,7 +196,7 @@ class ArxivClient:
             max_results=max_results,
         )
         
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(follow_redirects=True) as client:
             response = await client.get(url, timeout=30.0)
             response.raise_for_status()
         
