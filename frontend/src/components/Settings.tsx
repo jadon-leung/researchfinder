@@ -6,7 +6,6 @@ import {
   saveConfig,
   clearConfig,
   type LLMProvider,
-  type LLMConfig,
 } from "@/lib/llm";
 
 interface SettingsProps {
@@ -21,12 +20,11 @@ export function Settings({ isOpen, onClose }: SettingsProps) {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (isOpen) {
-      const config = getStoredConfig();
-      if (config) {
-        setApiKey(config.apiKey);
-        setProvider(config.provider);
-      }
+    if (!isOpen) return;
+    const config = getStoredConfig();
+    if (config) {
+      setApiKey(config.apiKey);
+      setProvider(config.provider);
     }
   }, [isOpen]);
 
@@ -48,63 +46,64 @@ export function Settings({ isOpen, onClose }: SettingsProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden"
+        className="animate-rise w-full max-w-md overflow-hidden rounded-[4px] border-2 border-ink bg-paper-raised shadow-[8px_8px_0_0_rgb(32_26_16)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-6 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-gray-900">Settings</h2>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+        <div className="flex items-start justify-between gap-4 border-b-2 border-ink bg-paper-card p-5">
+          <div>
+            <h2 className="font-display text-xl font-semibold text-ink">Settings</h2>
+            <p className="mt-1 text-sm text-ink-2">
+              Add an API key to enable AI-powered summaries
+            </p>
           </div>
-          <p className="mt-1 text-sm text-gray-500">
-            Add your API key to enable AI-powered summarization
-          </p>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="shrink-0 rounded-[3px] border-2 border-ink bg-paper-raised p-1.5 transition-colors hover:bg-accent hover:text-accent-ink"
+          >
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="space-y-5 p-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="mb-2 block font-mono text-xs uppercase tracking-wide text-ink-2">
               LLM Provider
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => setProvider("openai")}
-                className={`p-3 rounded-xl border-2 text-left transition-all ${
+                className={`rounded-[3px] border-2 p-3 text-left transition-colors ${
                   provider === "openai"
-                    ? "border-green-500 bg-green-50"
-                    : "border-gray-200 hover:border-gray-300"
+                    ? "border-accent-2 bg-accent-2-soft"
+                    : "border-line-strong hover:border-ink"
                 }`}
               >
-                <div className="font-medium text-gray-900">OpenAI</div>
-                <div className="text-xs text-gray-500">GPT-4o Mini</div>
+                <div className="text-sm font-semibold text-ink">OpenAI</div>
+                <div className="font-mono text-xs text-ink-2">GPT-4o Mini</div>
               </button>
               <button
                 onClick={() => setProvider("anthropic")}
-                className={`p-3 rounded-xl border-2 text-left transition-all ${
+                className={`rounded-[3px] border-2 p-3 text-left transition-colors ${
                   provider === "anthropic"
-                    ? "border-orange-500 bg-orange-50"
-                    : "border-gray-200 hover:border-gray-300"
+                    ? "border-accent bg-accent-soft"
+                    : "border-line-strong hover:border-ink"
                 }`}
               >
-                <div className="font-medium text-gray-900">Anthropic</div>
-                <div className="text-xs text-gray-500">Claude 3 Haiku</div>
+                <div className="text-sm font-semibold text-ink">Anthropic</div>
+                <div className="font-mono text-xs text-ink-2">Claude Haiku 4.5</div>
               </button>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="mb-2 block font-mono text-xs uppercase tracking-wide text-ink-2">
               API Key
             </label>
             <div className="relative">
@@ -113,81 +112,53 @@ export function Settings({ isOpen, onClose }: SettingsProps) {
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 placeholder={provider === "openai" ? "sk-..." : "sk-ant-..."}
-                className="w-full px-4 py-3 pr-12 rounded-xl border-2 border-gray-200 
-                           focus:border-blue-500 focus:ring-2 focus:ring-blue-100 
-                           outline-none transition-all font-mono text-sm"
+                className="w-full rounded-[3px] border-2 border-line-strong bg-paper px-3.5 py-2.5 pr-11 font-mono text-sm text-ink outline-none focus:border-accent"
               />
               <button
                 type="button"
                 onClick={() => setShowKey(!showKey)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 
-                           hover:bg-gray-100 rounded-lg transition-colors"
+                aria-label={showKey ? "Hide key" : "Show key"}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[3px] p-1.5 text-ink-2 transition-colors hover:bg-line"
               >
                 {showKey ? (
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
                   </svg>
                 ) : (
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
                 )}
               </button>
             </div>
-            <p className="mt-2 text-xs text-gray-500">
-              Your key is stored locally in your browser and sent directly to {provider === "openai" ? "OpenAI" : "Anthropic"}.
+            <p className="mt-2 text-xs text-ink-3">
+              Stored locally in your browser and sent directly to{" "}
+              {provider === "openai" ? "OpenAI" : "Anthropic"} — never through our servers.
             </p>
-          </div>
-
-          <div className="bg-blue-50 rounded-xl p-4">
-            <div className="flex items-start gap-3">
-              <svg className="w-5 h-5 text-blue-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <div className="text-sm text-blue-800">
-                <p className="font-medium">Privacy First</p>
-                <p className="mt-1 text-blue-700">
-                  Your API key never touches our servers. All LLM calls go directly from your browser.
-                </p>
-              </div>
-            </div>
           </div>
         </div>
 
-        <div className="p-6 border-t border-gray-100 flex items-center justify-between">
+        <div className="flex items-center justify-between border-t-2 border-ink bg-paper-card p-5">
           <button
             onClick={handleClear}
-            className="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg 
-                       transition-colors font-medium text-sm"
+            className="font-mono text-xs font-medium uppercase tracking-wide text-accent underline decoration-2 underline-offset-4 hover:text-accent-hover"
           >
             Clear Key
           </button>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg 
-                         transition-colors font-medium"
+              className="rounded-[3px] px-4 py-2 text-sm font-medium text-ink-2 transition-colors hover:bg-line"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={!apiKey.trim()}
-              className="px-5 py-2 bg-blue-600 text-white hover:bg-blue-700 
-                         disabled:bg-gray-300 disabled:cursor-not-allowed
-                         rounded-lg transition-colors font-medium flex items-center gap-2"
+              className="flex items-center gap-2 rounded-[3px] border-2 border-ink bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:border-line-strong disabled:bg-line disabled:text-ink-3"
             >
-              {saved ? (
-                <>
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  Saved!
-                </>
-              ) : (
-                "Save"
-              )}
+              {saved ? "Saved!" : "Save"}
             </button>
           </div>
         </div>

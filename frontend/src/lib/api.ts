@@ -4,6 +4,7 @@ import type {
   FetchResponse,
   StatsResponse,
   SearchResult,
+  DeleteResponse,
 } from "@/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -66,6 +67,12 @@ class ApiClient {
     limit: number = 10
   ): Promise<{ arxiv_id: string; similar: SearchResult[]; total: number }> {
     return this.fetch(`/api/papers/${arxivId}/similar?limit=${limit}`);
+  }
+
+  async deletePaper(arxivId: string): Promise<DeleteResponse> {
+    return this.fetch<DeleteResponse>(`/api/papers/${arxivId}`, {
+      method: "DELETE",
+    });
   }
 
   async fetchPapers(options: {

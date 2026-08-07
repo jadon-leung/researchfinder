@@ -122,10 +122,7 @@ class VectorStore:
         
         doc_ids = [f"arxiv_{p.arxiv_id}" for p in papers]
         embed_svc = _get_embedding_service()
-        embeddings = [
-            embed_svc.embed_paper(p.title, p.abstract) 
-            for p in papers
-        ]
+        embeddings = embed_svc.embed_papers([(p.title, p.abstract) for p in papers])
         metadatas = [self._paper_to_metadata(p) for p in papers]
         documents = [p.abstract for p in papers]
         

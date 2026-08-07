@@ -40,6 +40,10 @@ export interface FetchResponse {
   category?: string;
 }
 
+export interface DeleteResponse {
+  message: string;
+}
+
 export interface StatsResponse {
   indexed_papers: number;
   timestamp: string;

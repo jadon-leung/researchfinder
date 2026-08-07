@@ -39,6 +39,11 @@ class EmbeddingService:
         """Generate embedding for a paper using title and abstract."""
         combined_text = f"{title}\n\n{abstract}"
         return self.embed_text(combined_text)
+
+    def embed_papers(self, papers: list[tuple[str, str]]) -> list[list[float]]:
+        """Generate embeddings for multiple papers (title, abstract) in a single batched call."""
+        combined_texts = [f"{title}\n\n{abstract}" for title, abstract in papers]
+        return self.embed_texts(combined_texts)
     
     def compute_similarity(self, embedding1: list[float], embedding2: list[float]) -> float:
         """Compute cosine similarity between two embeddings."""

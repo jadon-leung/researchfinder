@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 
 interface FetchPapersProps {
   onFetched?: () => void;
+  onClose: () => void;
 }
 
 const POPULAR_CATEGORIES = [
@@ -16,8 +17,7 @@ const POPULAR_CATEGORIES = [
   { id: "stat.ML", name: "Statistics ML" },
 ];
 
-export function FetchPapers({ onFetched }: FetchPapersProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export function FetchPapers({ onFetched, onClose }: FetchPapersProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [maxResults, setMaxResults] = useState(50);
@@ -54,25 +54,14 @@ export function FetchPapers({ onFetched }: FetchPapersProps) {
     }
   };
 
-  if (!isOpen) {
-    return (
-      <button
-        onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-wider text-ink-2 underline decoration-line-strong decoration-2 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-      >
-        + Fetch papers from arXiv
-      </button>
-    );
-  }
-
   return (
-    <div className="w-full max-w-md rounded-[4px] border-2 border-ink bg-paper-raised p-6 shadow-[5px_5px_0_0_rgb(32_26_16)]">
-      <div className="mb-5 flex items-center justify-between">
-        <h3 className="font-display text-lg font-semibold text-ink">
-          Fetch from arXiv
+    <div className="w-80 rounded-[4px] border-2 border-ink bg-paper-raised p-5 shadow-[5px_5px_0_0_rgb(32_26_16)]">
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="font-display text-base font-semibold text-ink">
+          Index from arXiv
         </h3>
         <button
-          onClick={() => setIsOpen(false)}
+          onClick={onClose}
           aria-label="Close"
           className="rounded-[3px] p-1 text-ink-2 transition-colors hover:bg-ink hover:text-paper"
         >

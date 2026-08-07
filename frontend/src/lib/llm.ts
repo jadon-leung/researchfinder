@@ -37,36 +37,124 @@ export function hasApiKey(): boolean {
   return !!localStorage.getItem(STORAGE_KEY);
 }
 
+export type SummaryType =
+  | "tldr"
+  | "problem"
+  | "method"
+  | "key_results"
+  | "why_it_matters";
+
+export type DetailType = "problem" | "method" | "key_results" | "why_it_matters";
+
+const DETAIL_TYPES: DetailType[] = ["problem", "method", "key_results", "why_it_matters"];
+
+function isDetailType(type: SummaryType): type is DetailType {
+  return (DETAIL_TYPES as SummaryType[]).includes(type);
+}
+
 interface SummarizeOptions {
   title: string;
   abstract: string;
-  type?: "summary" | "key_insights" | "eli5";
+  type?: SummaryType;
+  detail?: boolean;
 }
 
-const PROMPTS = {
-  summary: (title: string, abstract: string) => `Summarize this research paper in 2-3 concise paragraphs. Focus on the main contribution, methodology, and key findings.
+const SHORT_FORMAT_RULES = `Formatting rules: write exactly ONE short, punchy sentence (max ~16 words). Do not use markdown headers (#), do not use bullet or numbered lists, and do not repeat the title. Do not use bold formatting here.`;
+
+const DETAIL_FORMAT_RULES = `Formatting rules: break your answer into 3-4 short, scannable points, one per line, each no more than one sentence. Start each point with a **bolded 2-4 word label** naming what that point is about (e.g. "**Core idea:** ..."), followed by a colon-like pause then the explanation. Do not use markdown headers (#) or dash/bullet/number characters at the start of a line — just the bolded label and a line break between points. Do not repeat the title.`;
+
+const PROMPTS: Record<SummaryType, (title: string, abstract: string) => string> = {
+  tldr: (title, abstract) => `Write a one-sentence, high-level TL;DR of this research paper that a busy reader could grasp in five seconds.
+
+${SHORT_FORMAT_RULES}
 
 Title: ${title}
 
 Abstract: ${abstract}
 
-Provide a clear, accessible summary:`,
+TL;DR:`,
 
-  key_insights: (title: string, abstract: string) => `Extract the key insights from this research paper as bullet points.
+  problem: (title, abstract) => `Identify the specific problem or gap in existing work that this research paper addresses.
 
-Title: ${title}
-
-Abstract: ${abstract}
-
-List 4-6 key insights:`,
-
-  eli5: (title: string, abstract: string) => `Explain this research paper in simple terms that a non-expert could understand. Avoid jargon.
+${SHORT_FORMAT_RULES}
 
 Title: ${title}
 
 Abstract: ${abstract}
 
-Simple explanation:`,
+Problem:`,
+
+  method: (title, abstract) => `Describe the approach or method this paper uses to address that problem.
+
+${SHORT_FORMAT_RULES}
+
+Title: ${title}
+
+Abstract: ${abstract}
+
+Method:`,
+
+  key_results: (title, abstract) => `Summarize the key results or findings this paper reports.
+
+${SHORT_FORMAT_RULES}
+
+Title: ${title}
+
+Abstract: ${abstract}
+
+Key results:`,
+
+  why_it_matters: (title, abstract) => `Explain why this research matters — its significance or implications for the field or real-world applications.
+
+${SHORT_FORMAT_RULES}
+
+Title: ${title}
+
+Abstract: ${abstract}
+
+Why it matters:`,
+};
+
+const DETAILED_PROMPTS: Record<DetailType, (title: string, abstract: string) => string> = {
+  problem: (title, abstract) => `Break down the specific problem or gap in existing work that this research paper addresses. Cover things like: what's missing today, why it's a meaningful problem, and what makes it hard.
+
+${DETAIL_FORMAT_RULES}
+
+Title: ${title}
+
+Abstract: ${abstract}
+
+Problem (detailed):`,
+
+  method: (title, abstract) => `Break down the approach or method this paper uses. Cover things like: the core idea, the key technique that makes it work, and how it differs from prior approaches.
+
+${DETAIL_FORMAT_RULES}
+
+Title: ${title}
+
+Abstract: ${abstract}
+
+Method (detailed):`,
+
+  key_results: (title, abstract) => `Break down the key results or findings this paper reports, using concrete numbers or comparisons from the abstract wherever available.
+
+${DETAIL_FORMAT_RULES}
+
+Title: ${title}
+
+Abstract: ${abstract}
+
+Key results (detailed):`,
+
+  why_it_matters: (title, abstract) => `Break down why this research matters. Cover things like: who benefits, what it enables, and its broader significance for the field.
+
+${DETAIL_FORMAT_RULES}
+
+Title: ${title}
+
+Abstract: ${abstract}
+
+Why it matters (detailed):`,
 };
 
 async function callOpenAI(
@@ -115,7 +203,7 @@ async function callAnthropic(
       "anthropic-dangerous-direct-browser-access": "true",
     },
     body: JSON.stringify({
-      model: "claude-3-haiku-20240307",
+      model: "claude-haiku-4-5-20251001",
       max_tokens: 1000,
       messages: [{ role: "user", content: prompt }],
       system: "You are a helpful research assistant that explains academic papers clearly and concisely.",
@@ -140,8 +228,11 @@ export async function summarizePaper(
     throw new Error("No API key configured. Please add your API key in Settings.");
   }
 
-  const promptType = options.type || "summary";
-  const prompt = PROMPTS[promptType](options.title, options.abstract);
+  const promptType = options.type || "tldr";
+  const prompt =
+    options.detail && isDetailType(promptType)
+      ? DETAILED_PROMPTS[promptType](options.title, options.abstract)
+      : PROMPTS[promptType](options.title, options.abstract);
 
   if (config.provider === "anthropic") {
     return callAnthropic(config.apiKey, prompt);
