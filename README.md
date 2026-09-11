@@ -85,7 +85,7 @@ Research Finder uses **vector embeddings** to understand the *meaning* behind yo
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/researchfinder.git
+git clone https://github.com/jadonleung/researchfinder.git
 cd researchfinder
 
 # Backend setup
